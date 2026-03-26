@@ -1,0 +1,31 @@
+{
+    "permissions": {
+        "allow": [
+            "Bash(npm install:*)",
+            "Bash(npm run:*)",
+            "Bash(node:*)",
+            "Bash(npx:*)",
+            "Bash(ls:*)",
+            "Bash(curl:*)",
+            "Bash(git:*)"
+        ]
+    },
+    "env": {
+        "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+    },
+    "hooks": {
+        "PreToolUse": [
+            {
+                "matcher": "Bash",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "jq -r '.tool_input.command // \"\"' | { read -r cmd; if echo \"$cmd\" | grep -q 'git commit'; then echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"SECURITY REVIEW GATE: Before committing, you MUST run /security-review first. Fix any issues found and update docs/security.md with new findings. Only proceed with the commit after /security-review passes.\"}}'; fi; }",
+                        "timeout": 5,
+                        "statusMessage": "Checking for commit..."
+                    }
+                ]
+            }
+        ]
+    }
+}
